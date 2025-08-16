@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>CAN Bus Viewer</title>
+  <script src="https://cdn.jsdelivr.net/npm/roslib/build/roslib.min.js"></script>
+</head>
+<body>
+  <h1>CAN Bus Data</h1>
+  <pre id="output"></pre>
+
+  <script>
+    const output = document.getElementById('output');
+
+    const ros = new ROSLIB.Ros({ url: 'ws://localhost:9090' });
+
+    ros.on('connection', () => console.log('✅ Connected to ROS'));
+    ros.on('error', err => console.error('❌ Connection error:', err));
+    ros.on('close', () => console.log('🔌 Connection closed'));
+
+    const canBusTopic = new ROSLIB.Topic({
+      ros: ros,
+      name: '/can_bus_data_node',
+      messageType: 'std_msgs/String'
+    });
+
+    canBusTopic.subscribe(msg => {
+      const parsed = JSON.parse(msg.data);
+      output.textContent = JSON.stringify(parsed, null, 2);
+    });
+  </script>
+</body>
+</html>
